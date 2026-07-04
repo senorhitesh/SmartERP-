@@ -85,7 +85,23 @@ export async function apiFetch(endpoint: string, options: RequestInit = {}): Pro
     let errorDetail = 'An error occurred';
     try {
       const errorJson = await response.json();
-      errorDetail = errorJson.detail || errorJson.message || errorDetail;
+      if (errorJson.detail) {
+        if (typeof errorJson.detail === 'string') {
+          errorDetail = errorJson.detail;
+        } else if (Array.isArray(errorJson.detail)) {
+          // Format validation errors (e.g. from Pydantic)
+          errorDetail = errorJson.detail
+            .map((err: any) => {
+              const field = err.loc ? err.loc.filter((l: any) => l !== 'body').join('.') : '';
+              return `${field ? field + ': ' : ''}${err.msg}`;
+            })
+            .join(', ');
+        } else if (typeof errorJson.detail === 'object') {
+          errorDetail = JSON.stringify(errorJson.detail);
+        }
+      } else {
+        errorDetail = errorJson.message || errorDetail;
+      }
     } catch {
       errorDetail = response.statusText;
     }
