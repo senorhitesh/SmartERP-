@@ -66,10 +66,15 @@ export function setSelectedCompanyId(companyId: string) {
 
 export async function apiFetch(endpoint: string, options: RequestInit = {}): Promise<any> {
   const token = getAuthToken();
+  const companyId = getSelectedCompanyId();
   const headers = new Headers(options.headers || {});
   
   if (token) {
     headers.set('Authorization', `Bearer ${token}`);
+  }
+  
+  if (companyId) {
+    headers.set('X-Company-ID', companyId);
   }
   
   if (!(options.body instanceof FormData) && !headers.has('Content-Type')) {
