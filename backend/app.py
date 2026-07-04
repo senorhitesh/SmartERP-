@@ -1,7 +1,7 @@
 import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from routes import auth_routes
+from routes import auth_routes, company_routes
 
 app = FastAPI(
     title="SmartERP API",
@@ -25,6 +25,8 @@ app.add_middleware(
 )
 
 app.include_router(auth_routes.router)
+app.include_router(company_routes.router)
+
 
 
 @app.get("/")
